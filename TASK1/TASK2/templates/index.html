@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tic-Tac-Toe AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1> YOU  vs AI 🤖</h1>
+  <div id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <script>
+    let board = Array(9).fill('');
+    const cells = document.querySelectorAll(".cell");
+
+    function checkWin(player){
+      const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return wins.some(w => w.every(i => board[i]===player));
+    }
+
+    cells.forEach(cell => {
+      cell.addEventListener("click", async ()=>{
+        const idx = cell.dataset.index;
+        if(board[idx]!=='') return;
+        board[idx]='X';
+        cell.textContent='X';
+
+        if(checkWin('X')) { alert("You Win!"); return; }
+
+        const res = await fetch("/move", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({board})
+        });
+        const data = await res.json();
+        board[data.ai_move]='O';
+        cells[data.ai_move].textContent='O';
+
+        if(checkWin('O')) { alert("AI Wins!"); return; }
+      });
+    });
+  </script>
+</body>
+</html>
